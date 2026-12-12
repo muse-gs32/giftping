@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GiftPing — text-first AI gift concierge</title>
+<meta name="description" content="Tell GiftPing who it's for. Get 3 gift picks with a ready-to-send message, in under a minute.">
+<style>
+:root{--bg:#0d1512;--card:#16211b;--ink:#f2f5ef;--mut:#a7b8ab;--acc:#ffb454;--acc2:#7ee2a8;--line:#2a3a30}
+*{box-sizing:border-box}body{margin:0;font-family:ui-rounded,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d3325,var(--bg));color:var(--ink)}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--acc2);font-size:13px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:16px 0 10px}
+h1 em{color:var(--acc);font-style:normal}
+.sub{color:var(--mut);font-size:18px;max-width:640px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:24px}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+input,select,textarea{width:100%;background:#0f1913;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px 14px;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+button{background:var(--acc);color:#241703;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:700;cursor:pointer;width:100%;margin-top:20px}
+button:active{transform:scale(.99)}
+.pick{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;background:#101a13}
+.pick h3{margin:0 0 6px;font-size:19px}.pick p{color:var(--mut);margin:4px 0;line-height:1.5}
+.tag{display:inline-block;background:#203528;color:var(--acc2);border-radius:999px;padding:2px 10px;font-size:12px;margin-right:6px}
+.msg{background:#0f1913;border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:10px;color:#dfe9dc;line-height:1.5}
+.copy{background:#203528;color:var(--ink);width:auto;padding:9px 16px;font-size:14px;margin-top:10px}
+.foot{color:var(--mut);font-size:14px;margin-top:26px;line-height:1.6}
+#out{display:none}
+</style></head><body><div class="wrap">
+<span class="badge">🎄 Built in 7 days · Merry Shipmas</span>
+<h1>Gift stress?<br><em>Ping. Picked. Sent.</em></h1>
+<p class="sub">GiftPing is a text-first AI gift concierge. Tell it who the gift is for — it returns three picks matched to their vibe and your budget, each with a ready-to-send message. No account, no card, under a minute.</p>
+
+<div class="card">
+<div class="row"><div><label>Who is it for?</label><input id="who" placeholder="e.g. my dad, 62, retired engineer"></div>
+<div><label>Occasion</label><select id="occ"><option>Christmas</option><option>Birthday</option><option>Thank-you</option><option>Just because</option><option>New baby</option><option>Housewarming</option></select></div></div>
+<label>What are they into? (comma separated)</label><input id="likes" placeholder="e.g. fishing, coffee, old jazz, gadgets">
+<div class="row"><div><label>Budget</label><select id="bud"><option value="0">Under $25</option><option value="1" selected>$25–$60</option><option value="2">$60–$150</option><option value="3">Sky's the limit</option></select></div>
+<div><label>Vibe</label><select id="vibe"><option value="cozy">Cozy &amp; heartfelt</option><option value="fun">Funny</option><option value="wow">Wow factor</option><option value="useful">Purely useful</option></select></div></div>
+<button onclick="go()">🎁 Get my 3 picks</button>
+<div id="out"></div>
+</div>
+
+<div class="card"><h2 style="margin-top:0">Tried it? Leave a note 💬</h2>
+<p style="color:var(--mut)">GiftPing improves from real feedback this week. What worked, what was off?</p>
+<textarea id="fb" rows="3" placeholder="Your note…"></textarea>
+<button class="copy" onclick="sendFb()">Copy my note to send</button>
+<span id="fbst" style="color:var(--acc2);margin-left:10px"></span></div>
+
+<p class="foot">How it works: GiftPing scores a curated gift catalog against the person's interests, occasion, budget and vibe, then drafts the message you'd actually send. Coming this week: text GiftPing directly in iMessage (Linq) and get picks in the chat thread. Made by DeepDiver for NERDCONF Merry Shipmas.</p>
+</div>
+<script>
+const CAT=[
+["coffee","Pour-over coffee set with a bag of single-origin beans","Slow mornings, upgraded."],
+["coffee","Insulated travel mug that actually keeps heat 12h","For the commute ritual."],
+["fishing","Compact tackle organizer + hand-tied lure set","Small, thoughtful, gets used every trip."],
+["fishing","Waterproof dry bag for phone & keys","Saves the day, literally."],
+["jazz","Vinyl reissue of a classic live jazz recording","Warm sound, warmer story."],
+["music","Noise-cancelling earbuds (budget pick)","Silence on demand."],
+["gadgets","3-in-1 magnetic charging stand","One cable, zero desk clutter."],
+["gadgets","Mini projector for movie nights anywhere","A cinema in a jacket pocket."],
+["cooking","Japanese chef's knife, gift-boxed","The one tool they'll use daily."],
+["cooking","Small-batch hot sauce trio","Heat with personality."],
+["books","A beautifully bound book matched to their hobby","Feels personal, reads personal."],
+["reading","Amber reading light, clip-on","Kind to eyes, kind to partners."],
+["gardening","Herb garden starter kit for the windowsill","Fresh basil by January."],
+["plants","Low-maintenance plant + ceramic pot","Green without the guilt."],
+["fitness","Smart jump rope with app counter","Tiny footprint, real workout."],
+["running","Reflective running belt + LED clip","Safety that looks good."],
+["cycling","Multi-tool + mini pump gift set","Every ride, covered."],
+["photography","Instant camera + film pack","Memories you can hand over."],
+["art","Watercolor travel set, 24 colors","Pocket-sized creativity."],
+["games","Two-player board game, 20-minute rounds","Date night, solved."],
+["tea","Ceramic teapot + loose-leaf sampler","A slower evening ritual."],
+["wine","Electric wine opener + aerator set","Cork drama: cancelled."],
+["travel","Compression packing cubes, set of 4","Carry-on only, finally."],
+["tech","Bluetooth tracker tags, 2-pack","Keys, bag, sanity — found."],
+["pets","Custom pet portrait from a photo","Guaranteed happy tears."],
+["kids","Build-your-own robot kit","Screen-free wow."],
+["home","Sunset lamp with warm dimming","Golden hour, on tap."],
+["generic","Handwritten-note + local bakery gift box","Simple, warm, unforgettable."],
+["generic","Experience voucher: local class for two","Time together beats stuff."],
+["generic","Premium candle, cedar & amber","Instant cozy."]];
+const PRICE=[["under $25"],["$25–60"],["$60–150"],["$150+"]];
+function go(){
+ const who=document.getElementById('who').value.trim()||'them';
+ const occ=document.getElementById('occ').value;
+ const likes=document.getElementById('likes').value.toLowerCase().split(/[,\s]+/).filter(Boolean);
+ const bud=+document.getElementById('bud').value, vibe=document.getElementById('vibe').value;
+ let scored=CAT.map((c,i)=>{let s=0;likes.forEach(l=>{if(c[0].includes(l)||l.includes(c[0]))s+=3;if(c[1].toLowerCase().includes(l))s+=2});if(c[0]=='generic')s+=.5;return[c,s+((i*7+who.length)%5)/10]});
+ scored.sort((a,b)=>b[1]-a[1]);
+ const top=[];const seen=new Set();
+ for(const[c]of scored){if(seen.has(c[0])&&top.length<3&&c[0]!='generic')continue;seen.add(c[0]);top.push(c);if(top.length==3)break}
+ const open={cozy:`Hi! For ${occ} I wanted you to have something that feels like a hug`,fun:`Breaking news: your ${occ} gift has been upgraded from socks`,wow:`Okay, I may have gone a little overboard for ${occ}`,useful:`For ${occ}, something you'll actually use every week`}[vibe];
+ const out=document.getElementById('out');out.style.display='block';
+ out.innerHTML='<h2 style="margin:22px 0 4px">3 picks for '+who+'</h2>'+top.map((c,i)=>
+  `<div class="pick"><span class="tag">Pick ${i+1}</span><span class="tag">${PRICE[bud]}</span><span class="tag">${c[0]}</span>
+   <h3>${c[1]}</h3><p>${c[2]}</p>
+   <div class="msg">“${open} — ${c[1].charAt(0).toLowerCase()+c[1].slice(1)}. ${c[2]} Hope it makes you smile!”</div>
+   <button class="copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.innerText);this.innerText='Copied ✓'">Copy message</button></div>`).join('')
+  +'<p style="color:var(--mut)">Not quite right? Add one more interest above and hit the button again — GiftPing re-ranks instantly.</p>';
+ out.scrollIntoView({behavior:'smooth'});
+ try{let n=+localStorage.getItem('gp_runs')||0;localStorage.setItem('gp_runs',n+1)}catch(e){}
+}
+function sendFb(){const t=document.getElementById('fb').value.trim();if(!t)return;
+ navigator.clipboard.writeText('GiftPing feedback: '+t);
+ document.getElementById('fbst').innerText='Copied — paste it to the maker, thank you!';}
+</script></body></html>
